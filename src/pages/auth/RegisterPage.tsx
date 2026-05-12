@@ -1,20 +1,58 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { loadOrCreateUserProfile } from '@/lib/auth-profile'
 import { useAuthStore } from '@/stores'
-import { Mail, Lock, User } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Mail, Lock, User } from 'lucide-react'
+
+type RegisterPlan = 'starter' | 'professional' | 'private-studio'
+
+const registerPlans: Record<
+  RegisterPlan,
+  {
+    badge: string
+    title: string
+    description: string
+    bullets: string[]
+  }
+> = {
+  starter: {
+    badge: 'Entrada recomendada',
+    title: 'Comece com criação + calendário + fluxo essencial',
+    description: 'Boa opção para sair do improviso e começar a organizar produção e publicação com menos atrito.',
+    bullets: ['Começa simples, sem sobrecarga', 'Ideal para creator, freelancer ou profissional solo', 'Ajuda a validar a rotina antes de escalar'],
+  },
+  professional: {
+    badge: 'Melhor equilíbrio',
+    title: 'Entre já no fluxo com mais operação e previsibilidade',
+    description: 'É o ponto mais forte para quem quer unir criação, publicação, monitoramento e recuperação no mesmo produto.',
+    bullets: ['Mais clareza quando algo falha', 'Melhor para multi-conta e operação recorrente', 'Mais alinhado ao valor operacional da plataforma'],
+  },
+  'private-studio': {
+    badge: 'Perfil avançado',
+    title: 'Siga para uma jornada de stack própria e operação local-first',
+    description: 'Faz sentido para quem enxerga a plataforma como base operacional, com mais governança, privacidade e flexibilidade.',
+    bullets: ['Direção local-first e IA híbrida', 'Mais controle sobre stack e operação', 'Conversa ideal para necessidades mais específicas'],
+  },
+}
 
 export default function RegisterPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { setUser } = useAuthStore()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const selectedPlan = useMemo<RegisterPlan>(() => {
+    const plan = searchParams.get('plan')
+    return plan === 'starter' || plan === 'professional' || plan === 'private-studio' ? plan : 'professional'
+  }, [searchParams])
+  const selectedPlanContent = registerPlans[selectedPlan]
 
   const tryLocalAdminRegister = async () => {
     const response = await fetch('/api/dev-auth/register', {
@@ -133,12 +171,29 @@ export default function RegisterPage() {
               <span className="text-white font-bold text-lg">AC</span>
             </div>
           </div>
+          <div className="flex justify-center">
+            <Badge className="border border-violet-200 bg-violet-50 text-violet-700">
+              {selectedPlanContent.badge}
+            </Badge>
+          </div>
           <CardTitle className="text-2xl">Criar Conta na AutoCreate AI</CardTitle>
           <CardDescription>
-            Comece a criar conteúdo incrível hoje mesmo
+            {selectedPlanContent.title}
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="mb-6 rounded-2xl border border-violet-100 bg-violet-50/70 p-4">
+            <p className="text-sm leading-6 text-slate-700">{selectedPlanContent.description}</p>
+            <div className="mt-4 space-y-2">
+              {selectedPlanContent.bullets.map((item) => (
+                <div key={item} className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 text-violet-600" />
+                  <p className="text-sm leading-6 text-slate-600">{item}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <form onSubmit={handleRegister} className="space-y-4">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
@@ -201,6 +256,7 @@ export default function RegisterPage() {
               isLoading={isLoading}
             >
               Criar Conta
+              {!isLoading ? <ArrowRight className="ml-2 h-4 w-4" /> : null}
             </Button>
           </form>
 

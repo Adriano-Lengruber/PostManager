@@ -21,7 +21,7 @@ O projeto deixou de ser apenas um prototipo visual e ja opera como uma base func
   - retry individual e em lote
   - processamento manual de itens pendentes
 - Settings com explicacao de stack local, conectores e modelos.
-- Landing e pricing com abordagem premium e mais orientada a conversao.
+- Landing, pricing e cadastro com abordagem mais orientada a conversao e conectada ao valor real do produto.
 
 ## Gaps atuais
 
@@ -39,13 +39,14 @@ O projeto deixou de ser apenas um prototipo visual e ja opera como uma base func
 ### Operacao avançada
 
 - Ja existe retry individual e em lote por filtro visivel.
+- Ja existe `DLQ` explicita, quarentena e cooldown com leitura operacional no `Admin`.
 - Ainda faltam filtros mais ricos por conta/conector e reprocessamento em massa mais inteligente.
-- Nao existe DLQ explicita para falhas recorrentes.
 
 ### Produto e onboarding
 
 - A base local-first ja esta bem posicionada.
-- Ainda falta trilha guiada mais forte para usuarios que querem configurar stack propria de IA e conectores.
+- Landing, pricing e auth ja explicam melhor o valor da plataforma.
+- Ainda falta trilha guiada mais forte dentro do produto para usuarios que querem configurar stack propria de IA e conectores.
 
 ## Evolucao realizada
 
@@ -76,15 +77,15 @@ O projeto deixou de ser apenas um prototipo visual e ja opera como uma base func
 ### UX e Design
 
 - O shell foi refinado para uma leitura mais premium e operacional.
-- Landing, pricing e admin comunicam melhor o posicionamento do produto.
+- Landing, pricing, auth e admin comunicam melhor o posicionamento do produto.
 
 ## Prioridades recomendadas agora
 
 1. Implementar publicacao real por conector.
-2. Adicionar refresh real de token por provedor.
+2. Amadurecer refresh real de token por provedor acoplado ao publish real.
 3. Coletar metricas reais por plataforma.
 4. Evoluir retry em lote com filtros por conta, conector e plataforma.
-5. Criar onboarding guiado para stack local e exploracao de LLMs.
+5. Criar onboarding guiado no produto para stack local e exploracao de LLMs.
 
 ## Conclusao
 

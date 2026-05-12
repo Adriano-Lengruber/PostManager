@@ -22,6 +22,22 @@ import {
 } from 'lucide-react'
 import { useOpsSummary, useQuarantineScheduledPost, useRefreshConnectorAccountToken, useRequeueScheduledPost, useRunScheduledPostNow, useRunScheduler } from '@/hooks/useOps'
 import { useWorkspaceSnapshot } from '@/hooks/useWorkspace'
+import {
+  buildAdminPlaybooks,
+  buildAdminPriority,
+  buildAccountsPageHref as buildAccountsHref,
+  buildSettingsPageHref as buildSettingsHref,
+  classifyOperationalMessage,
+  formatRetryEta,
+  getAdminAccountRecoveryState,
+  getFailureBadgeClassName as failureBadgeClassName,
+  getFailureCategoryLabel as failureCategoryLabel,
+  getDlqSeverityMeta,
+  getSettingsSectionForAccountState as getSettingsSectionForAccount,
+  getSettingsSectionForFailure,
+  isRetryPendingItem,
+  isRetryableFailureCategory,
+} from '@/lib/ops-navigation'
 
 type FailureCategory = 'all' | 'token' | 'credentials' | 'configuration' | 'account' | 'rate_limit' | 'simulation' | 'api' | 'unknown'
 type ActiveFailureCategory = Exclude<FailureCategory, 'all'>
@@ -90,34 +106,10 @@ export default function AdminPage() {
       { queue: 'cooldown', status: 'pending', failure: category === 'all' ? null : category },
       queueSectionHref
     )
-  const buildAccountsHref = (updates: { platform?: string | null; status?: string | null }) => ({
-    pathname: '/app/accounts',
-    search: buildAccountsSearchString({
-      platform: updates.platform || null,
-      status: updates.status || null,
-    }),
-  })
   const accountsExpiredHref = buildAccountsHref({ status: 'token_expired' })
   const accountsErroredHref = buildAccountsHref({ status: 'error' })
   const accountsNeedsSyncHref = buildAccountsHref({ status: 'needs_sync' })
   const accountsOAuthHref = buildAccountsHref({ status: 'oauth' })
-  const buildSettingsHref = (updates: { section?: SettingsSection; platform?: string | null }) => ({
-    pathname: '/app/settings',
-    search: buildAccountsSearchString({
-      section: updates.section && updates.section !== 'all' ? updates.section : null,
-      platform: updates.platform || null,
-    }),
-    hash:
-      updates.section === 'oauth'
-        ? '#settings-oauth'
-        : updates.section === 'connectors'
-          ? '#settings-connectors'
-          : updates.section === 'infrastructure'
-            ? '#settings-infrastructure'
-            : updates.section === 'ai'
-              ? '#settings-ai'
-              : '',
-  })
 
   if (!user?.is_admin) {
     return <Navigate to="/app/dashboard" replace />
@@ -186,21 +178,7 @@ export default function AdminPage() {
   const visibleFailedIds = filteredOperationalPosts.filter((item) => item.status === 'failed').map((item) => item.id)
   const visiblePendingIds = filteredOperationalPosts.filter((item) => item.status === 'pending').map((item) => item.id)
   const criticalAccounts = accountDetails
-    .map((account) => {
-      const expired = !!account.token_expires_at && new Date(account.token_expires_at).getTime() <= Date.now()
-      const hasError = account.connector_status === 'error' || !!account.last_connector_error
-      const needsSync = !account.last_sync_at
-      const canRefreshToken = account.auth_provider !== 'manual'
-      const nextAction = expired
-        ? 'Abrir em Contas'
-        : hasError
-          ? 'Revisar conta'
-          : needsSync
-            ? 'Sincronizar conta'
-            : 'Monitorar'
-
-      return { ...account, expired, hasError, needsSync, canRefreshToken, nextAction }
-    })
+    .map((account) => ({ ...account, ...getAdminAccountRecoveryState(account) }))
     .filter((account) => account.expired || account.hasError || account.needsSync)
     .slice(0, 5)
   const recentlyRefreshedAccounts = [...accountDetails]
@@ -318,131 +296,33 @@ export default function AdminPage() {
   const connectorsAttentionCount = connectors.filter((connector) => !connector.ready || !!connector.missingEnv.length).length
   const syncAttentionCount = criticalAccounts.filter((account) => account.needsSync && !account.expired).length
   const criticalQueueCount = (dlq?.manualActionRequired ?? 0) + (dlq?.retryExhausted ?? 0) + visibleRetryCooldownCount
-  const globalPriority =
-    (dlq?.manualActionRequired ?? 0) > 0 || (dlq?.retryExhausted ?? 0) > 0
-      ? {
-          badge: 'Prioridade do momento',
-          title: 'DLQ exige ação humana agora',
-          description: `Existem ${(dlq?.manualActionRequired ?? 0) + (dlq?.retryExhausted ?? 0)} item(ns) terminais fora do retry automático. Corrija a causa principal antes de liberar novo processamento.`,
-          toneClassName: 'border-red-200 bg-red-50',
-          iconClassName: 'text-red-600',
-          metricClassName: 'text-red-700',
-          primaryHref: failedQueueHref,
-          primaryLabel: 'Abrir DLQ',
-          secondaryHref: buildSettingsHref({ section: 'connectors', platform: null }),
-          secondaryLabel: 'Revisar Settings',
-        }
-      : oauthRecoveryCount > 0
-        ? {
-            badge: 'Prioridade do momento',
-            title: 'OAuth bloqueia a próxima janela operacional',
-            description: `${oauthRecoveryCount} conta(s) pedem refresh, reconexão ou revisão do fluxo OAuth para voltar a sincronizar e publicar.`,
-            toneClassName: 'border-amber-200 bg-amber-50',
-            iconClassName: 'text-amber-600',
-            metricClassName: 'text-amber-700',
-            primaryHref: accountsExpiredHref,
-            primaryLabel: 'Resolver em Contas',
-            secondaryHref: buildSettingsHref({ section: 'oauth', platform: null }),
-            secondaryLabel: 'Revisar OAuth',
-          }
-        : connectorsAttentionCount > 0 || syncAttentionCount > 0
-          ? {
-              badge: 'Prioridade do momento',
-              title: 'Conectores e sync ainda pedem consolidação',
-              description: `${connectorsAttentionCount} conector(es) e ${syncAttentionCount} conta(s) ainda precisam de ajuste para sair do modo parcial e consolidar leitura operacional.`,
-              toneClassName: 'border-violet-200 bg-violet-50',
-              iconClassName: 'text-violet-600',
-              metricClassName: 'text-violet-700',
-              primaryHref: buildSettingsHref({ section: 'connectors', platform: null }),
-              primaryLabel: 'Revisar conectores',
-              secondaryHref: accountsNeedsSyncHref,
-              secondaryLabel: 'Abrir contas',
-            }
-          : visibleRetryCooldownCount > 0
-            ? {
-                badge: 'Prioridade do momento',
-                title: 'Cooldown pede acompanhamento antes de nova reentrada',
-                description: `${visibleRetryCooldownCount} item(ns) aguardam nova janela automática. Vale decidir se o tempo de espera é aceitável ou se já existe ação manual melhor.`,
-                toneClassName: 'border-blue-200 bg-blue-50',
-                iconClassName: 'text-blue-600',
-                metricClassName: 'text-blue-700',
-                primaryHref: cooldownQueueHref,
-                primaryLabel: 'Abrir cooldown',
-                secondaryHref: activeQueueHref,
-                secondaryLabel: 'Ver fila ativa',
-              }
-            : {
-                badge: 'Prioridade do momento',
-                title: 'Operação estável neste recorte',
-                description: 'Não há gargalo crítico dominante entre DLQ, OAuth, conectores e cooldown. O próximo passo é monitorar a fila ativa e manter a cadência operacional.',
-                toneClassName: 'border-emerald-200 bg-emerald-50',
-                iconClassName: 'text-emerald-600',
-                metricClassName: 'text-emerald-700',
-                primaryHref: activeQueueHref,
-                primaryLabel: 'Abrir fila ativa',
-                secondaryHref: '/app/accounts',
-                secondaryLabel: 'Revisar contas',
-              }
-  const adminPlaybooks = [
-    {
-      title: 'Recuperacao OAuth',
-      description: 'Centraliza contas com token expirado ou erro recuperavel para destravar sync e publicacao antes da proxima janela.',
-      helper:
-        oauthRecoveryCount > 0
-          ? `${oauthRecoveryCount} conta(s) pedem reconexao, refresh ou revisao do fluxo OAuth.`
-          : 'Nenhuma conta pede recuperacao OAuth imediata no momento.',
-      metricLabel: 'Contas em foco',
-      metricValue: oauthRecoveryCount,
-      icon: RefreshCw,
-      badgeClassName:
-        oauthRecoveryCount > 0 ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-emerald-300 bg-emerald-50 text-emerald-700',
-      actionHref: oauthRecoveryCount > 0 ? accountsExpiredHref : accountsOAuthHref,
-      actionLabel: oauthRecoveryCount > 0 ? 'Abrir contas criticas' : 'Revisar OAuth',
-      secondaryHref: buildSettingsHref({ section: 'oauth', platform: null }),
-      secondaryLabel: 'Abrir Settings',
-    },
-    {
-      title: 'Conectores e env',
-      description: 'Agrupa plataformas com conector incompleto, env ausente ou sync inicial pendente para sair do modo parcial.',
-      helper:
-        connectorsAttentionCount > 0 || syncAttentionCount > 0
-          ? `${connectorsAttentionCount} conector(es) pedem ajustes e ${syncAttentionCount} conta(s) ainda precisam consolidar sync.`
-          : 'Conectores prontos e contas sincronizadas no recorte operacional atual.',
-      metricLabel: 'Pendencias',
-      metricValue: connectorsAttentionCount + syncAttentionCount,
-      icon: Database,
-      badgeClassName:
-        connectorsAttentionCount > 0 || syncAttentionCount > 0
-          ? 'border-violet-300 bg-violet-50 text-violet-700'
-          : 'border-emerald-300 bg-emerald-50 text-emerald-700',
-      actionHref: buildSettingsHref({ section: 'connectors', platform: null }),
-      actionLabel: 'Revisar conectores',
-      secondaryHref:
-        connectorsAttentionCount > 0
-          ? accountsErroredHref
-          : syncAttentionCount > 0
-            ? accountsNeedsSyncHref
-            : '/app/accounts',
-      secondaryLabel: connectorsAttentionCount > 0 || syncAttentionCount > 0 ? 'Abrir Contas' : 'Ver contas',
-    },
-    {
-      title: 'Fila critica',
-      description: 'Prioriza a leitura entre DLQ e cooldown para decidir o que pede acao humana e o que pode aguardar retry automatico.',
-      helper:
-        criticalQueueCount > 0
-          ? `${dlq?.manualActionRequired ?? 0} em acao manual, ${dlq?.retryExhausted ?? 0} com retry esgotado e ${visibleRetryCooldownCount} em cooldown.`
-          : 'Sem acumulado critico na fila; o fluxo operacional segue estavel.',
-      metricLabel: 'Itens em foco',
-      metricValue: criticalQueueCount,
-      icon: CalendarClock,
-      badgeClassName:
-        criticalQueueCount > 0 ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-emerald-300 bg-emerald-50 text-emerald-700',
-      actionHref: criticalQueueCount > 0 ? failedQueueHref : activeQueueHref,
-      actionLabel: criticalQueueCount > 0 ? 'Abrir fila critica' : 'Abrir fila ativa',
-      secondaryHref: visibleRetryCooldownCount > 0 ? cooldownQueueHref : publishNowQueueHref,
-      secondaryLabel: visibleRetryCooldownCount > 0 ? 'Abrir cooldown' : 'Abrir publish now',
-    },
-  ]
+  const globalPriority = buildAdminPriority({
+    manualActionCount: dlq?.manualActionRequired ?? 0,
+    retryExhaustedCount: dlq?.retryExhausted ?? 0,
+    oauthRecoveryCount,
+    connectorsAttentionCount,
+    syncAttentionCount,
+    visibleRetryCooldownCount,
+  })
+  const adminPlaybooks = buildAdminPlaybooks({
+    oauthRecoveryCount,
+    connectorsAttentionCount,
+    syncAttentionCount,
+    criticalQueueCount,
+    manualActionCount: dlq?.manualActionRequired ?? 0,
+    retryExhaustedCount: dlq?.retryExhausted ?? 0,
+    visibleRetryCooldownCount,
+    accountsExpiredHref,
+    accountsOAuthHref,
+    accountsErroredHref,
+    accountsNeedsSyncHref,
+    settingsOAuthHref: buildSettingsHref({ section: 'oauth', platform: null }),
+    settingsConnectorsHref: buildSettingsHref({ section: 'connectors', platform: null }),
+    failedQueueHref,
+    activeQueueHref,
+    cooldownQueueHref,
+    publishNowQueueHref,
+  })
   const selectedDlqItems = (dlqView === 'quarantined' ? dlqQuarantinedItems : dlqView === 'publish_now' ? dlqPublishNowItems : dlqActiveItems).filter(
     (item) => failureCategory === 'all' || item.error_category === failureCategory
   )
@@ -567,7 +447,7 @@ export default function AdminPage() {
             <div className="grid gap-4 lg:grid-cols-[1.4fr_0.5fr_0.9fr] lg:items-center">
               <div>
                 <Badge variant="outline" className={`border-current bg-white/70 ${globalPriority.metricClassName}`}>
-                  {globalPriority.badge}
+                  Prioridade do momento
                 </Badge>
                 <div className="mt-3 flex items-start gap-3">
                   <AlertTriangle className={`mt-0.5 h-5 w-5 ${globalPriority.iconClassName}`} />
@@ -787,22 +667,15 @@ export default function AdminPage() {
             <CardContent className="space-y-3">
               {accountDetails.length ? (
                 accountDetails.map((account) => {
-                  const expired = !!account.token_expires_at && new Date(account.token_expires_at).getTime() <= Date.now()
-                  const hasError = account.connector_status === 'error' || !!account.last_connector_error
-                  const needsSync = !account.last_sync_at
-                  const settingsHref = buildSettingsHref({ section: getSettingsSectionForAccount({ ...account, expired, hasError, needsSync }), platform: account.platform })
+                  const recoveryState = getAdminAccountRecoveryState(account)
+                  const settingsHref = buildSettingsHref({
+                    section: getSettingsSectionForAccount({ ...account, ...recoveryState }),
+                    platform: account.platform,
+                  })
                   const accountsHref = buildAccountsHref({
                     platform: account.platform,
-                    status: expired ? 'token_expired' : hasError ? 'error' : needsSync ? 'needs_sync' : 'all',
+                    status: recoveryState.accountsStatus,
                   })
-                  const prescription = expired
-                    ? 'Faça agora: recupere OAuth ou renove o token antes da próxima sync/publicação.'
-                    : hasError
-                      ? account.last_error_action || 'Faça agora: revise credenciais, configuração ou estado da conta antes de insistir em novo processamento.'
-                      : needsSync
-                        ? 'Faça agora: rode a sync inicial para consolidar destinos e leitura operacional.'
-                        : 'Próximo passo: apenas validar o conector e monitorar novos eventos.'
-                  const primaryLabel = expired ? 'Resolver OAuth' : hasError ? 'Corrigir conta' : needsSync ? 'Abrir sync em Contas' : 'Monitorar conta'
 
                   return (
                     <div key={account.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
@@ -838,27 +711,13 @@ export default function AdminPage() {
                             {failureCategoryLabel(account.last_error_category)}
                           </Badge>
                         ) : null}
-                        {expired ? (
-                          <Badge variant="outline" className="border-amber-300 text-amber-700">
-                            Ação imediata
-                          </Badge>
-                        ) : hasError ? (
-                          <Badge variant="outline" className="border-red-300 text-red-700">
-                            Corrigir antes de retry
-                          </Badge>
-                        ) : needsSync ? (
-                          <Badge variant="outline" className="border-blue-300 text-blue-700">
-                            Sync pendente
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="border-emerald-300 text-emerald-700">
-                            Monitoramento
-                          </Badge>
-                        )}
+                        <Badge variant="outline" className={recoveryState.badgeClassName}>
+                          {recoveryState.badgeLabel}
+                        </Badge>
                       </div>
                       <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
-                        <p className="text-sm font-medium text-slate-900">{primaryLabel}</p>
-                        <p className="mt-2 text-sm leading-6 text-slate-600">{prescription}</p>
+                        <p className="text-sm font-medium text-slate-900">{recoveryState.primaryLabel}</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">{recoveryState.prescription}</p>
                         {account.last_refresh_at ? (
                           <p className="mt-2 text-xs text-slate-500">
                             Último refresh: {new Date(account.last_refresh_at).toLocaleString('pt-BR')} via {account.last_refresh_source || 'manual'}
@@ -866,7 +725,7 @@ export default function AdminPage() {
                         ) : null}
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2 md:justify-end">
-                        {account.auth_provider !== 'manual' && (expired || hasError) ? (
+                        {recoveryState.canRefreshToken && (recoveryState.expired || recoveryState.hasError) ? (
                           <Button
                             size="sm"
                             variant="outline"
@@ -878,9 +737,9 @@ export default function AdminPage() {
                             Renovar token
                           </Button>
                         ) : null}
-                        <Link to={expired || hasError ? settingsHref : accountsHref}>
+                        <Link to={recoveryState.expired || recoveryState.hasError ? settingsHref : accountsHref}>
                           <Button size="sm" className="rounded-full">
-                            {primaryLabel}
+                            {recoveryState.primaryLabel}
                           </Button>
                         </Link>
                         <Link to={accountsHref}>
@@ -2226,137 +2085,6 @@ function toActiveFailureCategory(category?: string | null): ActiveFailureCategor
   return null
 }
 
-function classifyOperationalMessage(message?: string | null) {
-  const safeMessage = message || 'Falha operacional desconhecida.'
-  const normalized = safeMessage.toLowerCase()
-
-  if (normalized.includes('token') || normalized.includes('oauth') || normalized.includes('access token') || normalized.includes('refresh token')) {
-    return {
-      category: 'token',
-      label: 'Token',
-      suggestedAction: 'Renove o token ou refaça o OAuth da conta.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('token'),
-    }
-  }
-
-  if (normalized.includes('client_id') || normalized.includes('client_secret') || normalized.includes('variaveis ausentes') || normalized.includes('nao esta pronto')) {
-    return {
-      category: 'configuration',
-      label: 'Configuração',
-      suggestedAction: 'Revise as variáveis e a prontidão do conector no ambiente local.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('configuration'),
-    }
-  }
-
-  if (normalized.includes('credencial') || normalized.includes('scope') || normalized.includes('permission') || normalized.includes('permiss')) {
-    return {
-      category: 'credentials',
-      label: 'Credenciais',
-      suggestedAction: 'Revise credenciais, permissões e escopos autorizados no provedor.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('credentials'),
-    }
-  }
-
-  if (normalized.includes('rate limit') || normalized.includes('too many requests') || normalized.includes('429') || normalized.includes('limite')) {
-    return {
-      category: 'rate_limit',
-      label: 'Rate limit',
-      suggestedAction: 'Aguarde a janela do provedor e reprocesse a operação depois.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('rate_limit'),
-    }
-  }
-
-  if (normalized.includes('desconectada') || normalized.includes('nao encontrada') || normalized.includes('não encontrada') || normalized.includes('sem access token') || normalized.includes('conta manual')) {
-    return {
-      category: 'account',
-      label: 'Conta',
-      suggestedAction: 'Revise a conta conectada, sincronize novamente ou reconecte.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('account'),
-    }
-  }
-
-  if (normalized.includes('simulad') || normalized.includes('retry')) {
-    return {
-      category: 'simulation',
-      label: 'Simulação',
-      suggestedAction: 'Revise o cenário de teste e desative a falha simulada quando necessário.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('simulation'),
-    }
-  }
-
-  if (normalized.includes('linkedin') || normalized.includes('meta') || normalized.includes('falha ao obter') || normalized.includes('falha ao trocar')) {
-    return {
-      category: 'api',
-      label: 'API',
-      suggestedAction: 'Verifique a resposta do provedor e tente novamente após validar a integração.',
-      message: safeMessage,
-      badgeClassName: failureBadgeClassName('api'),
-    }
-  }
-
-  return {
-    category: 'unknown',
-    label: 'Indefinida',
-    suggestedAction: 'Inspecione o erro bruto e valide a configuração operacional.',
-    message: safeMessage,
-    badgeClassName: failureBadgeClassName('unknown'),
-  }
-}
-
-function failureCategoryLabel(category?: string | null) {
-  if (category === 'token') return 'Token'
-  if (category === 'credentials') return 'Credenciais'
-  if (category === 'rate_limit') return 'Rate limit'
-  if (category === 'configuration') return 'Configuração'
-  if (category === 'account') return 'Conta'
-  if (category === 'simulation') return 'Simulação'
-  if (category === 'api') return 'API'
-  return 'Indefinida'
-}
-
-function isRetryableFailureCategory(category?: string | null) {
-  return category === 'rate_limit' || category === 'api' || category === 'unknown'
-}
-
-function isRetryPendingItem(item: {
-  status: string
-  schedule_time: string
-  last_error?: string | null
-  attempt_count?: number | null
-}) {
-  const insight = classifyOperationalMessage(item.last_error)
-  return (
-    item.status === 'pending' &&
-    !!item.last_error &&
-    isRetryableFailureCategory(insight.category) &&
-    Number(item.attempt_count || 0) > 0 &&
-    new Date(item.schedule_time).getTime() > Date.now()
-  )
-}
-
-function formatRetryEta(iso: string) {
-  const retryAt = new Date(iso)
-  const diffMs = retryAt.getTime() - Date.now()
-  if (diffMs <= 0) {
-    return 'agora'
-  }
-
-  const totalMinutes = Math.ceil(diffMs / 60000)
-  if (totalMinutes < 60) {
-    return `${retryAt.toLocaleString('pt-BR')} (${totalMinutes} min)`
-  }
-
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-  return `${retryAt.toLocaleString('pt-BR')} (${hours}h${minutes ? ` ${minutes}min` : ''})`
-}
-
 function parseAdminSearchParam<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return value && allowed.includes(value as T) ? (value as T) : fallback
 }
@@ -2382,19 +2110,6 @@ function setAdminSearchParams(
   setSearchParams(nextParams, { replace: true })
 }
 
-function buildAccountsSearchString(updates: Record<string, string | null>) {
-  const params = new URLSearchParams()
-
-  Object.entries(updates).forEach(([key, value]) => {
-    if (value) {
-      params.set(key, value)
-    }
-  })
-
-  const search = params.toString()
-  return search ? `?${search}` : ''
-}
-
 function buildAdminHref(currentSearchParams: URLSearchParams, updates: Record<string, string | null>, hash?: string) {
   const nextParams = buildAdminSearchParams(currentSearchParams, updates)
   const search = nextParams.toString()
@@ -2416,19 +2131,6 @@ function buildAdminSearchParams(currentSearchParams: URLSearchParams, updates: R
   return nextParams
 }
 
-function failureBadgeClassName(category?: string | null) {
-  if (category === 'token' || category === 'configuration' || category === 'rate_limit') {
-    return 'border-amber-300 text-amber-700'
-  }
-  if (category === 'credentials' || category === 'api') {
-    return 'border-red-300 text-red-700'
-  }
-  if (category === 'account' || category === 'simulation') {
-    return 'border-violet-300 text-violet-700'
-  }
-  return 'border-slate-300 text-slate-600'
-}
-
 function terminalReasonBadgeClassName(reason?: string | null) {
   if (reason === 'retry_exhausted') {
     return 'border-red-300 text-red-700'
@@ -2436,60 +2138,4 @@ function terminalReasonBadgeClassName(reason?: string | null) {
   return 'border-amber-300 text-amber-700'
 }
 
-function getDlqSeverityMeta(
-  errorCategory?: string | null,
-  terminalReason?: string | null,
-  publishMode?: string | null,
-  quarantined?: boolean
-) {
-  if (quarantined) {
-    return {
-      label: 'Arquivado',
-      badgeClassName: 'border-slate-300 text-slate-600',
-      prescription: 'Item fora da triagem ativa. Só reprocesse depois de confirmar que a causa original já foi corrigida.',
-    }
-  }
 
-  if (errorCategory === 'token' || errorCategory === 'credentials' || errorCategory === 'configuration') {
-    return {
-      label: 'Crítica',
-      badgeClassName: 'border-red-300 text-red-700',
-      prescription: 'Faça agora: corrija autenticação, credenciais ou configuração antes de qualquer novo processamento.',
-    }
-  }
-
-  if (terminalReason === 'retry_exhausted' || publishMode === 'published') {
-    return {
-      label: 'Alta',
-      badgeClassName: 'border-amber-300 text-amber-700',
-      prescription: 'Faça agora: valide o contexto do erro e decida se vale reprocessar manualmente ou revisar a integração.',
-    }
-  }
-
-  return {
-    label: 'Moderada',
-    badgeClassName: 'border-violet-300 text-violet-700',
-    prescription: 'Próximo passo: revise o contexto operacional e aplique a correção mais direta antes de liberar novo fluxo.',
-  }
-}
-
-function getSettingsSectionForFailure(category?: string | null): SettingsSection {
-  if (category === 'token' || category === 'credentials') return 'oauth'
-  if (category === 'configuration' || category === 'account' || category === 'simulation' || category === 'api' || category === 'rate_limit' || category === 'unknown') {
-    return 'connectors'
-  }
-  return 'connectors'
-}
-
-function getSettingsSectionForAccount(account: {
-  expired?: boolean
-  hasError?: boolean
-  needsSync?: boolean
-  last_error_category?: string | null
-  connector_status?: string | null
-}): SettingsSection {
-  if (account.expired) return 'oauth'
-  if (account.last_error_category) return getSettingsSectionForFailure(account.last_error_category)
-  if (account.hasError || account.needsSync || account.connector_status === 'error') return 'connectors'
-  return 'oauth'
-}

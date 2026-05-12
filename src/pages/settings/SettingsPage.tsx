@@ -4,11 +4,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { findProviderProfile, providerProfiles } from '@/lib/ai/catalog'
+import {
+  buildSettingsPriority,
+  buildAccountsPageHref as buildSettingsAccountsHref,
+  buildAdminPageHref as buildSettingsAdminHref,
+  buildSettingsPageHref as buildSettingsSelfHref,
+  getPlatformOperationalState,
+} from '@/lib/ops-navigation'
 import { useConnectors, useRefreshConnectorAccountToken, useStartConnectorAuth, useSyncConnectorAccount, useTestConnector } from '@/hooks/useOps'
 import { useWorkspaceSnapshot } from '@/hooks/useWorkspace'
 import { useAuthStore, useSettingsStore } from '@/stores'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
+  AlertTriangle,
   Blocks,
   BrainCircuit,
   Cloud,
@@ -173,28 +181,11 @@ export default function SettingsPage() {
     const connector = connectors.find((item) => item.platform === platform) || null
     const account = socialAccounts.find((item) => item.platform === platform) || null
     const assets = account ? socialAccountAssets.filter((item) => item.account_id === account.id) : []
-    const tokenExpired = !!account?.token_expires_at && new Date(account.token_expires_at).getTime() <= Date.now()
-    const hasError = account?.connector_status === 'error'
-    const needsSync = !!account && !account.last_sync_at
-    const missingEnvCount = connector?.missingEnv.length || 0
-    const connectorReady = !!connector?.ready
-    const recommendedSection: SettingsSectionFilter =
-      !account || tokenExpired ? 'oauth' : hasError || missingEnvCount || !connectorReady || needsSync || !assets.length ? 'connectors' : 'all'
-    const nextAction = !account
-      ? 'Conectar a conta primeiro.'
-      : tokenExpired
-        ? 'Refaça o OAuth ou renove o token antes da próxima sync.'
-        : hasError
-          ? connector?.missingEnv?.length
-            ? 'Revise as variáveis obrigatórias do conector e teste novamente.'
-            : 'Inspecione o erro salvo, valide credenciais e teste o conector.'
-          : !assets.length
-            ? 'Execute uma sync para carregar destinos e páginas disponíveis.'
-            : connector && !connector.ready
-              ? 'Finalize a configuração do conector para sair do modo simulado.'
-              : needsSync
-                ? 'Rode uma sync inicial para consolidar a leitura operacional.'
-                : 'Plataforma pronta para operar com backend-first.'
+    const operationalState = getPlatformOperationalState({
+      account,
+      connector,
+      assetsCount: assets.length,
+    })
 
     return {
       platform,
@@ -202,13 +193,7 @@ export default function SettingsPage() {
       connector,
       account,
       assets,
-      tokenExpired,
-      hasError,
-      needsSync,
-      missingEnvCount,
-      connectorReady,
-      recommendedSection,
-      nextAction,
+      ...operationalState,
     }
   })
   const visibleOperationalRows =
@@ -231,6 +216,34 @@ export default function SettingsPage() {
     (focusedOperationalRow.tokenExpired || focusedOperationalRow.hasError)
   const shouldHighlightCooldown =
     !!focusedOperationalRow && !focusedOperationalRow.tokenExpired && !focusedOperationalRow.hasError && (focusedOperationalRow.needsSync || !focusedOperationalRow.assets.length || !focusedOperationalRow.connectorReady)
+  const oauthPriorityRow = visibleOperationalRows.find((item) => !item.account || item.tokenExpired) || null
+  const connectorsPriorityRow = visibleOperationalRows.find((item) => item.hasError || item.missingEnvCount > 0 || !item.connectorReady) || null
+  const syncPriorityRow = visibleOperationalRows.find((item) => !!item.account && (item.needsSync || !item.assets.length)) || null
+  const settingsPriority = buildSettingsPriority({
+    oauthPriorityRow: oauthPriorityRow
+      ? {
+          title: oauthPriorityRow.title,
+          platform: oauthPriorityRow.platform,
+          hasAccount: !!oauthPriorityRow.account,
+        }
+      : null,
+    connectorsPriorityRow: connectorsPriorityRow
+      ? {
+          title: connectorsPriorityRow.title,
+          platform: connectorsPriorityRow.platform,
+          hasError: connectorsPriorityRow.hasError,
+          missingEnvCount: connectorsPriorityRow.missingEnvCount,
+        }
+      : null,
+    syncPriorityRow: syncPriorityRow
+      ? {
+          title: syncPriorityRow.title,
+          platform: syncPriorityRow.platform,
+          hasAssets: syncPriorityRow.assets.length > 0,
+        }
+      : null,
+    currentPlatform: platformFilter,
+  })
 
   return (
     <div className="space-y-8">
@@ -259,6 +272,41 @@ export default function SettingsPage() {
             <div>
               <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Modelo</p>
               <p className="mt-2 text-sm font-medium text-slate-900">{recommendedModel?.name}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section>
+        <Card className={`shadow-sm ${settingsPriority.toneClassName}`}>
+          <CardContent className="p-5">
+            <div className="grid gap-4 lg:grid-cols-[1.35fr_0.55fr_0.9fr] lg:items-center">
+              <div>
+                <Badge variant="outline" className={`border-current bg-white/70 ${settingsPriority.metricClassName}`}>
+                  Prioridade do momento
+                </Badge>
+                <div className="mt-3 flex items-start gap-3">
+                  <AlertTriangle className={`mt-0.5 h-5 w-5 ${settingsPriority.iconClassName}`} />
+                  <div>
+                    <p className="text-lg font-semibold text-slate-950">{settingsPriority.title}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-700">{settingsPriority.description}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/80 bg-white/70 p-4">
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Ordem atual</p>
+                <p className={`mt-2 text-sm font-semibold ${settingsPriority.metricClassName}`}>OAuth {'->'} Conectores {'->'} Sync {'->'} Monitoramento</p>
+              </div>
+              <div className="flex flex-wrap gap-2 lg:justify-end">
+                <Link to={settingsPriority.primaryHref}>
+                  <Button className="rounded-full">{settingsPriority.primaryLabel}</Button>
+                </Link>
+                <Link to={settingsPriority.secondaryHref}>
+                  <Button variant="outline" className="rounded-full border-slate-300 bg-white/80">
+                    {settingsPriority.secondaryLabel}
+                  </Button>
+                </Link>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -1274,63 +1322,3 @@ function OperationalSummaryRow({ label, value, helper }: { label: string; value:
   )
 }
 
-function buildSettingsSelfHref(updates: {
-  section?: SettingsSectionFilter
-  platform?: SettingsPlatformFilter
-}) {
-  const params = new URLSearchParams()
-  if (updates.section && updates.section !== 'all') params.set('section', updates.section)
-  if (updates.platform && updates.platform !== 'all') params.set('platform', updates.platform)
-  const search = params.toString()
-  const hash =
-    updates.section === 'oauth'
-      ? '#settings-oauth'
-      : updates.section === 'connectors'
-        ? '#settings-connectors'
-        : updates.section === 'infrastructure'
-          ? '#settings-infrastructure'
-          : updates.section === 'ai'
-            ? '#settings-ai'
-            : ''
-
-  return {
-    pathname: '/app/settings',
-    search: search ? `?${search}` : '',
-    hash,
-  }
-}
-
-function buildSettingsAccountsHref(updates: {
-  platform?: SettingsPlatformFilter
-  status?: 'all' | 'token_expired' | 'error' | 'needs_sync' | 'oauth'
-}) {
-  const params = new URLSearchParams()
-  if (updates.platform && updates.platform !== 'all') params.set('platform', updates.platform)
-  if (updates.status && updates.status !== 'all') params.set('status', updates.status)
-  const search = params.toString()
-
-  return {
-    pathname: '/app/accounts',
-    search: search ? `?${search}` : '',
-  }
-}
-
-function buildSettingsAdminHref(updates: {
-  platform?: SettingsPlatformFilter
-  queue?: 'failed' | 'cooldown' | null
-  status?: 'pending' | null
-  failure?: 'token' | null
-}) {
-  const params = new URLSearchParams()
-  if (updates.platform && updates.platform !== 'all') params.set('platform', updates.platform)
-  if (updates.queue) params.set('queue', updates.queue)
-  if (updates.status) params.set('status', updates.status)
-  if (updates.failure) params.set('failure', updates.failure)
-  const search = params.toString()
-
-  return {
-    pathname: '/app/admin',
-    search: search ? `?${search}` : '',
-    hash: '#fila-backend-first',
-  }
-}

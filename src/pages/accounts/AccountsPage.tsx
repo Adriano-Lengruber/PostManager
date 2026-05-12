@@ -7,6 +7,13 @@ import { AlertTriangle, Facebook, Instagram, Linkedin, Link2, RefreshCw, Unlink 
 import { useConnectors, useRefreshConnectorAccountToken, useStartConnectorAuth, useSyncConnectorAccount, useTestConnector } from '@/hooks/useOps'
 import { useAuthStore } from '@/stores'
 import { useDisconnectSocialAccount, useUpsertSocialAccount, useWorkspaceSnapshot } from '@/hooks/useWorkspace'
+import {
+  buildAccountsPriority,
+  buildAccountsPageHref as buildAccountsSelfHref,
+  buildAdminPageHref as buildAdminHref,
+  buildSettingsPageHref as buildSettingsHref,
+  getPlatformOperationalState,
+} from '@/lib/ops-navigation'
 import { Link, useSearchParams } from 'react-router-dom'
 
 const platformMeta = {
@@ -89,12 +96,11 @@ export default function AccountsPage() {
     const connected = accountMap.get(platform)
     const connector = connectors.find((item) => item.platform === platform)
     const accountAssets = connected ? socialAccountAssets.filter((item) => item.account_id === connected.id) : []
-    const tokenExpired =
-      !!connected?.token_expires_at && new Date(connected.token_expires_at).getTime() <= Date.now()
-    const hasConnectorError = connected?.connector_status === 'error'
-    const oauthConnected = !!connected && connected.auth_provider !== 'manual'
-    const syncBlockedByToken = oauthConnected && tokenExpired
-    const needsSync = !!connected && !connected.last_sync_at
+    const operationalState = getPlatformOperationalState({
+      account: connected,
+      connector,
+      assetsCount: accountAssets.length,
+    })
 
     return {
       platform,
@@ -102,11 +108,8 @@ export default function AccountsPage() {
       connected,
       connector,
       accountAssets,
-      tokenExpired,
-      hasConnectorError,
-      oauthConnected,
-      syncBlockedByToken,
-      needsSync,
+      hasConnectorError: operationalState.hasError,
+      ...operationalState,
     }
   })
   const filteredPlatformSummaries = platformSummaries.filter((item) => {
@@ -140,6 +143,40 @@ export default function AccountsPage() {
     manual: platformSummaries.filter((item) => !!item.connected && item.connected.auth_provider === 'manual').length,
   }
   const hasActiveAccountsFilters = platformFilter !== 'all' || statusFilter !== 'all'
+  const tokenPrioritySummary = filteredPlatformSummaries.find((item) => item.tokenExpired) || null
+  const disconnectedPrioritySummary = filteredPlatformSummaries.find((item) => !item.connected) || null
+  const connectorPrioritySummary = filteredPlatformSummaries.find((item) => item.hasConnectorError) || null
+  const syncPrioritySummary = filteredPlatformSummaries.find((item) => !!item.connected && (item.needsSync || !item.accountAssets.length)) || null
+  const accountsPriority = buildAccountsPriority({
+    tokenPrioritySummary: tokenPrioritySummary
+      ? {
+          platform: tokenPrioritySummary.platform,
+          platformTitle: tokenPrioritySummary.meta.title,
+        }
+      : null,
+    disconnectedPrioritySummary: disconnectedPrioritySummary
+      ? {
+          platform: disconnectedPrioritySummary.platform,
+          platformTitle: disconnectedPrioritySummary.meta.title,
+          connectorReady: !!disconnectedPrioritySummary.connector?.ready,
+        }
+      : null,
+    connectorPrioritySummary: connectorPrioritySummary
+      ? {
+          platform: connectorPrioritySummary.platform,
+          platformTitle: connectorPrioritySummary.meta.title,
+        }
+      : null,
+    syncPrioritySummary: syncPrioritySummary
+      ? {
+          platform: syncPrioritySummary.platform,
+          platformTitle: syncPrioritySummary.meta.title,
+          hasAssets: syncPrioritySummary.accountAssets.length > 0,
+        }
+      : null,
+    currentPlatform: platformFilter,
+    currentStatus: statusFilter,
+  })
 
   return (
     <div className="space-y-8">
@@ -149,6 +186,39 @@ export default function AccountsPage() {
           Configure contas reais ou manuais para o fluxo local de publicação, agendamento e métricas.
         </p>
       </div>
+
+      <Card className={`shadow-sm ${accountsPriority.toneClassName}`}>
+        <CardContent className="p-5">
+          <div className="grid gap-4 lg:grid-cols-[1.35fr_0.55fr_0.9fr] lg:items-center">
+            <div>
+              <Badge variant="outline" className={`border-current bg-white/70 ${accountsPriority.metricClassName}`}>
+                Prioridade do momento
+              </Badge>
+              <div className="mt-3 flex items-start gap-3">
+                <AlertTriangle className={`mt-0.5 h-5 w-5 ${accountsPriority.iconClassName}`} />
+                <div>
+                  <p className="text-lg font-semibold text-slate-950">{accountsPriority.title}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-700">{accountsPriority.description}</p>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-white/80 bg-white/70 p-4">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Ordem atual</p>
+              <p className={`mt-2 text-sm font-semibold ${accountsPriority.metricClassName}`}>Token {'->'} Conectar {'->'} Corrigir {'->'} Sync</p>
+            </div>
+            <div className="flex flex-wrap gap-2 lg:justify-end">
+              <Link to={accountsPriority.primaryHref}>
+                <Button className="rounded-full">{accountsPriority.primaryLabel}</Button>
+              </Link>
+              <Link to={accountsPriority.secondaryHref}>
+                <Button variant="outline" className="rounded-full border-slate-300 bg-white/80">
+                  {accountsPriority.secondaryLabel}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -637,45 +707,3 @@ function formatAccountsStatusLabel(status: AccountsStatusFilter) {
   return 'todas'
 }
 
-function buildSettingsHref(updates: { section?: 'oauth' | 'connectors' | 'ai' | 'infrastructure' | 'all'; platform?: Platform | 'all' }) {
-  const params = new URLSearchParams()
-  if (updates.section && updates.section !== 'all') params.set('section', updates.section)
-  if (updates.platform && updates.platform !== 'all') params.set('platform', updates.platform)
-  const search = params.toString()
-  const hash =
-    updates.section === 'oauth'
-      ? '#settings-oauth'
-      : updates.section === 'connectors'
-        ? '#settings-connectors'
-        : updates.section === 'infrastructure'
-          ? '#settings-infrastructure'
-          : updates.section === 'ai'
-            ? '#settings-ai'
-            : ''
-
-  return {
-    pathname: '/app/settings',
-    search: search ? `?${search}` : '',
-    hash,
-  }
-}
-
-function buildAdminHref(updates: {
-  platform?: Platform | 'all'
-  queue?: 'failed' | 'cooldown' | null
-  status?: 'pending' | null
-  failure?: 'token' | null
-}) {
-  const params = new URLSearchParams()
-  if (updates.platform && updates.platform !== 'all') params.set('platform', updates.platform)
-  if (updates.queue) params.set('queue', updates.queue)
-  if (updates.status) params.set('status', updates.status)
-  if (updates.failure) params.set('failure', updates.failure)
-  const search = params.toString()
-
-  return {
-    pathname: '/app/admin',
-    search: search ? `?${search}` : '',
-    hash: '#fila-backend-first',
-  }
-}

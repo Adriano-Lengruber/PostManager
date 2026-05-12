@@ -24,18 +24,18 @@ import {
 
 const valuePillars = [
   {
-    title: 'Produção orientada por IA',
-    description: 'Gera copy, ideias, estruturas e variações para diferentes redes sem depender de um fluxo manual lento.',
+    title: 'Publicação backend-first',
+    description: 'A publicação e o agendamento passam por uma camada operacional real, com fila, status persistido e leitura clara do que aconteceu.',
     icon: Sparkles,
   },
   {
-    title: 'Agendamento e controle',
-    description: 'Centraliza drafts, fila de publicação, calendário e estado de cada conta conectada em um único studio.',
+    title: 'Recuperação guiada',
+    description: 'Quando algo falha, a plataforma classifica o problema, sugere a próxima ação e abre o recorte certo em Admin, Contas ou Settings.',
     icon: CalendarClock,
   },
   {
-    title: 'Métricas e leitura operacional',
-    description: 'Acompanha alcance, engajamento, filas e sinais de performance para guiar decisões com mais clareza.',
+    title: 'Operação local-first',
+    description: 'Banco, auth, storage e IA local entram como prioridade para dar mais privacidade, previsibilidade e controle de custo.',
     icon: BarChart3,
   },
 ]
@@ -43,71 +43,157 @@ const valuePillars = [
 const stepFlow = [
   {
     step: '01',
-    title: 'Conecte seus canais',
-    description: 'Cadastre contas, perfis ou páginas e prepare o ambiente local ou híbrido da operação.',
+    title: 'Conecte contas e conectores',
+    description: 'Prepare OAuth, variáveis do conector e destinos de publicação com uma leitura clara do que já está pronto e do que ainda falta.',
   },
   {
     step: '02',
-    title: 'Gere conteúdo com contexto',
-    description: 'Escolha brand voice, plataforma, objetivo e deixe a IA acelerar sua primeira versão.',
+    title: 'Crie, revise e agende',
+    description: 'Produza com IA, ajuste manualmente e envie para o calendário ou para publicação imediata com o mesmo fluxo.',
   },
   {
     step: '03',
-    title: 'Ajuste, publique ou agende',
-    description: 'Aplique revisão editorial, aprove o material e distribua no melhor horário.',
+    title: 'Monitore fila e recuperação',
+    description: 'Se houver erro, o sistema mostra categoria de falha, cooldown, retry automático, DLQ e ação recomendada por item.',
   },
   {
     step: '04',
-    title: 'Monitore e repita com inteligência',
-    description: 'Leia o desempenho, compare plataformas e aprimore o próximo ciclo com base em dados.',
+    title: 'Aprenda com dados reais',
+    description: 'Dashboard, Calendar, Analytics, Contas e Settings viram pontos de entrada operacionais, não apenas telas de consulta.',
   },
 ]
 
 const reasonsToBuy = [
-  'Reduz o tempo entre ideia e publicação.',
-  'Cria um processo repetível para times, freelancers e creators.',
-  'Permite operar com mais privacidade usando banco e modelos locais.',
-  'Transforma métricas em rotina de melhoria, não em relatório esquecido.',
+  'Não depende de tentativa e erro cega: a operação mostra onde travou e o que fazer em seguida.',
+  'Reduz retrabalho com retry inteligente, cooldown, DLQ e recuperação guiada de contas e tokens.',
+  'Conecta criação, publicação, monitoramento e correção em um fluxo único, sem saltos entre ferramentas.',
+  'Permite vender privacidade e controle real com arquitetura local-first e IA híbrida.',
 ]
 
 const featureHighlights = [
   {
-    title: 'Local-first de verdade',
-    description: 'Banco, auth, storage e modelos locais como prioridade. Mais controle, mais privacidade e menos dependência externa.',
+    title: 'Admin que opera de verdade',
+    description: 'O painel não só mostra números: ele expõe fila ativa, cooldown, DLQ, contas críticas e a prioridade operacional do momento.',
     icon: Lock,
   },
   {
-    title: 'Monitoramento operacional',
-    description: 'Painel admin com filas, integridade do workspace, dados persistidos, sinais de uso e leitura de desempenho.',
+    title: 'Navegação contextual',
+    description: 'Os cards e alertas abrem exatamente o recorte certo em Admin, Contas, Settings, Dashboard, Calendar e Analytics.',
     icon: Gauge,
   },
   {
-    title: 'Camada híbrida de IA',
-    description: 'Use LLMs locais no dia a dia e deixe APIs premium apenas para revisões mais pesadas ou cenários especiais.',
+    title: 'Recuperação operacional',
+    description: 'Token expirado, erro de credencial, falha de API, sync pendente e itens quarentenados já têm leitura e ação recomendada.',
     icon: BrainCircuit,
   },
   {
-    title: 'Evolução contínua',
-    description: 'O produto já organiza criação, agendamento, analytics e configuração técnica dentro de um mesmo fluxo.',
+    title: 'Local-first e híbrido',
+    description: 'Você pode operar com stack local por padrão e usar serviços externos apenas como fallback quando fizer sentido.',
     icon: Workflow,
   },
 ]
 
 const proofBlocks = [
   {
-    label: 'Menos fricção',
-    value: '1 studio',
-    detail: 'para escrever, agendar, observar e ajustar',
+    label: 'Recuperação',
+    value: 'retry + DLQ',
+    detail: 'para não perder operação quando algo falha',
   },
   {
-    label: 'Mais contexto',
-    value: '3 camadas',
-    detail: 'conteúdo, operação e infraestrutura',
+    label: 'Navegação',
+    value: 'superfícies conectadas',
+    detail: 'cada alerta abre o ponto certo para agir',
   },
   {
-    label: 'Maior controle',
+    label: 'Arquitetura',
     value: 'local-first',
-    detail: 'dados e modelos sob sua governança',
+    detail: 'dados, modelos e operação sob sua governança',
+  },
+]
+
+const platformDifferentials = [
+  {
+    title: 'Publicação com rastreabilidade',
+    description: 'Cada publicação ou agendamento passa pela camada operacional, gerando status, eventos, origem e contexto para auditoria e suporte.',
+    icon: Layers3,
+  },
+  {
+    title: 'Contas e tokens sob controle',
+    description: 'A plataforma já detecta token expirado, tenta refresh quando possível e orienta a recuperação por OAuth, conector ou sync.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Fila inteligente em vez de fila cega',
+    description: 'Falhas recuperáveis entram em cooldown com ETA. Falhas terminais viram DLQ com severidade, prescrição e ação principal.',
+    icon: Gauge,
+  },
+  {
+    title: 'IA integrada à operação',
+    description: 'A criação com IA deixa de ser isolada e passa a conviver com calendário, contas, métricas e monitoração operacional.',
+    icon: BrainCircuit,
+  },
+]
+
+const audienceProfiles = [
+  {
+    title: 'Creator ou infoprodutor',
+    description: 'Para quem quer produzir com mais consistência sem depender de planilha, ferramenta solta e tentativa manual para descobrir o que travou.',
+    bullets: ['Cria com IA e revisa rápido', 'Agenda e acompanha o calendário', 'Entende falhas sem depender de suporte técnico'],
+    icon: Sparkles,
+  },
+  {
+    title: 'Agência ou time enxuto',
+    description: 'Para operações que precisam publicar em mais de um canal, manter cadência e responder rápido quando conta, token ou integração saem do ideal.',
+    bullets: ['Centraliza filas, contas e conectores', 'Ganha visibilidade de cooldown e DLQ', 'Reduz retrabalho na operação diária'],
+    icon: Layers3,
+  },
+  {
+    title: 'Operação privada local-first',
+    description: 'Para quem valoriza governança de dados, stack própria e liberdade para usar IA local no dia a dia com fallback externo só quando necessário.',
+    bullets: ['Banco e operação sob seu controle', 'Modelos locais como prioridade', 'Mais previsibilidade de custo e privacidade'],
+    icon: Lock,
+  },
+]
+
+const recoveryFlow = [
+  {
+    title: 'A plataforma detecta o tipo de problema',
+    description: 'Falhas de token, credencial, configuração, API ou rate limit deixam de ser apenas um erro solto.',
+  },
+  {
+    title: 'Ela mostra a prioridade e o próximo passo',
+    description: 'Admin, Contas e Settings apontam onde agir e qual é a ação mais direta para destravar a operação.',
+  },
+  {
+    title: 'Ela separa o que pode esperar do que exige ação humana',
+    description: 'Retries recuperáveis entram em cooldown com ETA; casos terminais viram DLQ ou quarentena com leitura clara.',
+  },
+  {
+    title: 'Ela transforma monitoramento em ação',
+    description: 'Os cards e alertas abrem o recorte certo para corrigir o problema sem navegação cega entre telas.',
+  },
+]
+
+const comparisonRows = [
+  {
+    topic: 'Publicação',
+    generic: 'Dispara a ação, mas explica pouco quando algo sai do ideal.',
+    platform: 'Publica com backend operacional, fila rastreável e status persistido.',
+  },
+  {
+    topic: 'Falhas',
+    generic: 'Mostra erro bruto ou exige investigação manual.',
+    platform: 'Classifica falhas, sugere ação e separa retry, cooldown, DLQ e quarentena.',
+  },
+  {
+    topic: 'Navegação',
+    generic: 'Exige pular entre várias telas para entender o contexto.',
+    platform: 'Cada alerta abre o ponto certo em Admin, Contas, Settings, Dashboard, Calendar ou Analytics.',
+  },
+  {
+    topic: 'Arquitetura',
+    generic: 'Depende de SaaS externos como padrão.',
+    platform: 'Prioriza operação local-first e IA híbrida com mais controle e privacidade.',
   },
 ]
 
@@ -148,6 +234,7 @@ export default function LandingPage() {
           </Link>
 
           <nav className="hidden items-center gap-8 text-sm text-slate-300 lg:flex">
+            <a href="#diferenciais" className="transition hover:text-white">Diferenciais</a>
             <a href="#como-funciona" className="transition hover:text-white">Como funciona</a>
             <a href="#ganhos" className="transition hover:text-white">Ganhos</a>
             <a href="#monitoramento" className="transition hover:text-white">Monitoramento</a>
@@ -176,17 +263,17 @@ export default function LandingPage() {
             >
               <div className="space-y-4">
                 <Badge className="border border-violet-400/30 bg-violet-500/10 text-violet-100">
-                  IA para conteúdo, operação e crescimento
+                  Conteúdo, publicação e recuperação operacional em um só produto
                 </Badge>
                 <h1 className="max-w-4xl text-5xl font-semibold tracking-tight text-white sm:text-6xl xl:text-7xl">
-                  A plataforma para sair de ideia solta e chegar em{' '}
+                  A plataforma para sair da ideia e chegar em{' '}
                   <span className="bg-gradient-to-r from-violet-300 via-white to-cyan-300 bg-clip-text text-transparent">
-                    publicação monitorada com clareza
+                    publicação monitorada, recuperável e explicável
                   </span>
                 </h1>
                 <p className="max-w-2xl text-lg leading-8 text-slate-300">
-                  O AutoCreate AI organiza criação, agendamento, analytics e operação em um studio premium.
-                  Você produz mais rápido, observa melhor e pode operar com stack local-first quando quiser mais privacidade e controle.
+                  O AutoCreate AI já está evoluindo para ser um sistema de conteúdo com backend operacional real:
+                  cria com IA, agenda, publica, detecta falhas, orienta recuperação e conecta cada alerta ao ponto certo de ação.
                 </p>
               </div>
 
@@ -240,13 +327,13 @@ export default function LandingPage() {
                       Briefing → geração → revisão → publicação → métricas
                     </SurfaceCard>
                     <SurfaceCard title="Operação em foco" icon={Gauge}>
-                      Fila ativa, snapshots, alcance total e status das contas
+                      Fila ativa, cooldown, DLQ, contas críticas e prioridade do momento
                     </SurfaceCard>
                     <SurfaceCard title="Modelos e providers" icon={BrainCircuit}>
                       LLM local no dia a dia, fallback externo quando necessário
                     </SurfaceCard>
                     <SurfaceCard title="Analytics úteis" icon={TrendingUp}>
-                      Alcance, engajamento e leitura por plataforma no mesmo fluxo
+                      Alcance, engajamento, origem dos dados e atalhos para agir
                     </SurfaceCard>
                   </div>
 
@@ -254,12 +341,12 @@ export default function LandingPage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium text-white">Fluxo recomendado</p>
-                        <p className="text-sm text-slate-400">Da ideia até a otimização</p>
+                        <p className="text-sm text-slate-400">Da ideia até a correção operacional</p>
                       </div>
                       <PlayCircle className="h-5 w-5 text-violet-300" />
                     </div>
                     <div className="mt-4 space-y-3">
-                      {['Defina objetivo e canal', 'Gere a primeira versão com IA', 'Agende com contexto', 'Monitore e itere'].map((item, index) => (
+                      {['Defina objetivo e canal', 'Gere a primeira versão com IA', 'Agende ou publique', 'Monitore, recupere e itere'].map((item, index) => (
                         <div key={item} className="flex items-center gap-3 rounded-2xl border border-white/8 bg-slate-900/60 px-4 py-3">
                           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-500/15 text-sm font-semibold text-violet-200">
                             {index + 1}
@@ -275,6 +362,72 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section id="diferenciais" className="border-y border-white/8 bg-white/[0.03] px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-12 text-center">
+              <p className="text-sm uppercase tracking-[0.28em] text-cyan-300">Diferenciais reais</p>
+              <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+                O valor não está só em gerar conteúdo. Está em conseguir operar sem escuro.
+              </h2>
+              <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-slate-300">
+                Em vez de vender uma IA genérica para posts, a plataforma está sendo construída para unir criação, execução e recuperação operacional.
+              </p>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+              {platformDifferentials.map((item) => (
+                <Card key={item.title} className="border-white/10 bg-slate-950/70 text-white backdrop-blur-xl">
+                  <CardHeader>
+                    <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-200">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <CardTitle>{item.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm leading-7 text-slate-300">{item.description}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-12 text-center">
+              <p className="text-sm uppercase tracking-[0.28em] text-violet-300">Para quem é</p>
+              <h2 className="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+                A plataforma faz mais sentido para quem não quer crescer no escuro
+              </h2>
+              <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-slate-300">
+                O foco não é só gerar conteúdo. É sustentar uma operação de publicação com clareza, recuperação e controle.
+              </p>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-3">
+              {audienceProfiles.map((item) => (
+                <Card key={item.title} className="border-white/10 bg-slate-950/70 text-white backdrop-blur-xl">
+                  <CardHeader>
+                    <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-200">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <CardTitle>{item.title}</CardTitle>
+                    <CardDescription className="text-slate-300">{item.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {item.bullets.map((bullet) => (
+                      <div key={bullet} className="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/[0.03] p-3">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-300" />
+                        <p className="text-sm leading-6 text-slate-200">{bullet}</p>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section id="ganhos" className="px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <div className="mb-12 text-center">
@@ -283,7 +436,7 @@ export default function LandingPage() {
                 O ganho não está só em criar mais rápido. Está em operar melhor.
               </h2>
               <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-slate-300">
-                A proposta do produto é reduzir dispersão, organizar execução e transformar conteúdo em um sistema com mais previsibilidade.
+                A proposta do produto é reduzir dispersão, organizar execução e transformar conteúdo em um sistema que também sabe se recuperar.
               </p>
             </div>
 
@@ -292,7 +445,7 @@ export default function LandingPage() {
                 <CardHeader>
                   <CardTitle className="text-2xl">O que o cliente compra de fato</CardTitle>
                   <CardDescription className="text-slate-300">
-                    Menos improviso, mais cadência e um processo mais confiável para crescer em redes sociais.
+                    Menos improviso, mais controle e um processo que mostra o próximo passo quando a operação sai do ideal.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 md:grid-cols-2">
@@ -311,25 +464,79 @@ export default function LandingPage() {
                 <CardHeader>
                   <CardTitle className="text-2xl">O que muda no dia a dia</CardTitle>
                   <CardDescription className="text-slate-300">
-                    A plataforma foi pensada para creators, profissionais, pequenas equipes e operadores curiosos em IA.
+                    A plataforma foi pensada para creators, times enxutos e operações que precisam publicar sem perder contexto técnico.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="rounded-2xl border border-violet-400/15 bg-violet-500/10 p-4">
                     <p className="text-sm font-medium text-white">Antes</p>
                     <p className="mt-2 text-sm leading-6 text-slate-300">
-                      Ideias espalhadas, conteúdo inconsistente, falta de timing e pouca leitura real do que funcionou.
+                      Ideias espalhadas, publicação sem rastreio, falhas pouco explicadas e muito tempo perdido tentando descobrir onde agir.
                     </p>
                   </div>
                   <div className="rounded-2xl border border-cyan-400/15 bg-cyan-500/10 p-4">
                     <p className="text-sm font-medium text-white">Depois</p>
                     <p className="mt-2 text-sm leading-6 text-slate-300">
-                      Um fluxo contínuo de criação, agendamento, observação e melhoria com muito menos atrito operacional.
+                      Um fluxo contínuo de criação, publicação, monitoramento e recuperação com menos atrito e mais previsibilidade operacional.
                     </p>
                   </div>
                 </CardContent>
               </Card>
             </div>
+          </div>
+        </section>
+
+        <section className="border-y border-white/8 bg-white/[0.03] px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+            <Card className="border-white/10 bg-slate-950/70 text-white shadow-2xl shadow-black/20 backdrop-blur-xl">
+              <CardHeader>
+                <CardTitle className="text-3xl">Quando algo falha, a operação não fica no escuro</CardTitle>
+                <CardDescription className="text-slate-300">
+                  Esse é um dos diferenciais mais fortes do produto: a plataforma não só executa, ela também orienta recuperação.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {recoveryFlow.map((item, index) => (
+                  <div key={item.title} className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+                    <div className="flex items-start gap-4">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/15 text-sm font-semibold text-violet-200">
+                        {index + 1}
+                      </div>
+                      <div>
+                        <p className="text-base font-medium text-white">{item.title}</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-300">{item.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="border-white/10 bg-white/[0.04] text-white backdrop-blur-xl">
+              <CardHeader>
+                <CardTitle className="text-3xl">Por que isso é diferente de uma ferramenta genérica</CardTitle>
+                <CardDescription className="text-slate-300">
+                  O AutoCreate AI começa a sair da categoria de “gerador de post” e entra mais no território de sistema operacional de conteúdo.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {comparisonRows.map((row) => (
+                  <div key={row.topic} className="rounded-2xl border border-white/8 bg-slate-950/60 p-4">
+                    <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-500">{row.topic}</p>
+                    <div className="mt-3 grid gap-3 md:grid-cols-2">
+                      <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-3">
+                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-slate-500">Genérico</p>
+                        <p className="mt-2 text-sm leading-6 text-slate-300">{row.generic}</p>
+                      </div>
+                      <div className="rounded-2xl border border-emerald-400/15 bg-emerald-500/10 p-3">
+                        <p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-200">AutoCreate AI</p>
+                        <p className="mt-2 text-sm leading-6 text-emerald-50/90">{row.platform}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </div>
         </section>
 
@@ -341,7 +548,7 @@ export default function LandingPage() {
                 Uma experiência guiada do setup até o monitoramento
               </h2>
               <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-slate-300">
-                A plataforma precisa ensinar e operar. Principalmente para quem quer misturar SaaS, automação e modelos locais.
+                A plataforma precisa ensinar e operar. Principalmente para quem quer misturar SaaS, automação, publicação real e modelos locais.
               </p>
             </div>
 
@@ -375,7 +582,7 @@ export default function LandingPage() {
               <CardHeader>
                 <CardTitle className="text-3xl">Monitoramento que realmente ajuda a decidir</CardTitle>
                 <CardDescription className="text-slate-300">
-                  Não basta publicar. O diferencial está em enxergar timing, resposta do público, mix de canais e qualidade da operação.
+                  Não basta publicar. O diferencial está em enxergar timing, resposta do público, mix de canais e qualidade da operação em tempo real.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -423,7 +630,7 @@ export default function LandingPage() {
                     <div>
                       <p className="text-lg font-medium">Ideal para operação privada e exploratória</p>
                       <p className="mt-2 text-sm leading-7 text-emerald-50/90">
-                        Se você quer testar modelos, controlar o banco, estudar automação de conteúdo e ainda assim ter uma UX premium, essa direção faz muito sentido.
+                        Se você quer testar modelos, controlar o banco, publicar com rastreabilidade e ainda ter uma UX premium, essa direção faz muito sentido.
                       </p>
                     </div>
                   </div>
@@ -492,7 +699,7 @@ export default function LandingPage() {
                   Entre agora e comece a montar um sistema de conteúdo mais inteligente, controlado e lucrativo
                 </h2>
                 <p className="mt-4 text-lg leading-8 text-slate-200/90">
-                  A ideia aqui não é só automatizar post. É estruturar uma máquina de conteúdo com menos desperdício, mais clareza e mais capacidade de evolução.
+                  A ideia aqui não é só automatizar post. É estruturar uma máquina de conteúdo com menos desperdício, mais clareza e com capacidade real de monitorar, corrigir e evoluir.
                 </p>
               </div>
 

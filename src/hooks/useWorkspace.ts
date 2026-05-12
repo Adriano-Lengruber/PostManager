@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { publishScheduledPostNow } from '@/lib/ops-api'
+import { formatRetryEta } from '@/lib/ops-navigation'
 import { supabase } from '@/lib/supabase'
 import {
   createPostWithWorkflow,
@@ -63,7 +64,8 @@ export function useCreatePostWorkflow() {
             if (failure?.retryable && failure.nextRetryAt) {
               toast.warning(
                 `A publicação entrou na fila operacional e aguarda retry automático em ${formatRetryEta(
-                  failure.nextRetryAt
+                  failure.nextRetryAt,
+                  'instantes'
                 )}.`
               )
             } else {
@@ -104,23 +106,6 @@ export function useCreatePostWorkflow() {
       toast.error(error?.message || 'Falha ao salvar o post.')
     },
   })
-}
-
-function formatRetryEta(iso: string) {
-  const retryAt = new Date(iso)
-  const diffMs = retryAt.getTime() - Date.now()
-  if (diffMs <= 0) {
-    return 'instantes'
-  }
-
-  const totalMinutes = Math.ceil(diffMs / 60000)
-  if (totalMinutes < 60) {
-    return `${retryAt.toLocaleString('pt-BR')} (${totalMinutes} min)`
-  }
-
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-  return `${retryAt.toLocaleString('pt-BR')} (${hours}h${minutes ? ` ${minutes}min` : ''})`
 }
 
 export function useUpsertSocialAccount() {

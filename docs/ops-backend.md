@@ -338,15 +338,38 @@ O `ops-summary` expõe:
 - no `Admin`, os atalhos de `Settings` agora escolhem automaticamente a seção mais útil por contexto: `OAuth` para token/credenciais e `Conectores` para configuração, sync, ambiente e demais falhas operacionais
 - o topo do `Admin` tambem passou a expor playbooks operacionais acionaveis, com contagem em foco e atalhos diretos para recuperacao OAuth, revisao de conectores/env e fila critica
 - o topo do `Admin` agora tambem destaca a `prioridade do momento`, escolhendo automaticamente o gargalo principal entre `DLQ`, `OAuth`, `Contas/Conectores` e `Cooldown`, com um CTA global unico para a proxima acao
+- os `playbooks` do topo do `Admin` continuam exibindo helper, contagem em foco e CTAs duplos, mas agora também são construídos por builders compartilhados no módulo operacional
+- a severidade e a prescrição operacional de cada item da `DLQ` também passaram a sair do mesmo módulo compartilhado, padronizando a leitura entre `Arquivado`, `Crítica`, `Alta` e `Moderada`
+- a leitura prescritiva de `contas críticas` do `Admin` também passou a reutilizar um helper compartilhado, centralizando expiração de token, erro operacional, sync pendente, CTA principal e badge de ação
 - `Diagnóstico das contas` e `Leituras acionáveis` no `Admin` agora também prescrevem o próximo passo por cenário, destacando o que fazer agora e promovendo um CTA principal para correção, reprocessamento ou revisão contextual
 - a `DLQ operacional` no `Admin` agora também destaca severidade por item (`Crítica`, `Alta`, `Moderada`, `Arquivado`) e promove uma ação principal única por caso, como resolver em `Contas`, corrigir em `Settings` ou reprocessar manualmente
 - a navegação agora é bidirecional: `Settings` também oferece retorno contextual para `Accounts` e `Admin` usando o mesmo recorte operacional
 - `Settings` também passou a exibir um resumo operacional contextual por plataforma, combinando estado da conta, readiness do conector, pendências de env, sync e próxima ação recomendada
+- `Settings` agora também destaca a `prioridade do momento`, escolhendo automaticamente entre `OAuth`, `Conectores` e `Sync` com CTA principal e CTA secundário por plataforma ou recorte ativo
 - quando uma plataforma está em foco, `Settings` agora recomenda automaticamente a seção mais útil para correção (`OAuth` ou `Conectores`) e oferece um atalho interno para revisar esse mesmo recorte
 - o painel contextual em foco também mostra mini-métricas operacionais da plataforma (`conta`, `auth`, `sync`, `env pendente`) para reduzir a ida e volta entre `Settings`, `Accounts` e `Admin`
 - o painel focado de `Settings` agora também permite agir sem sair da página: testar conector, iniciar OAuth, renovar token, rodar sync e abrir diretamente falhas ou cooldown no `Admin`
 - na visão geral, cada plataforma também expõe estado resumido, contagem de destinos, sync pendente e atalhos para focar a própria plataforma ou abrir `Accounts` já filtrado
 - essa visão geral também passou a oferecer ação rápida por estado da plataforma, como iniciar OAuth, renovar token, rodar sync, testar conector ou abrir o `Admin` já no recorte de falha correspondente
+- `Accounts` também passou a destacar a `prioridade do momento`, escolhendo automaticamente entre `token expirado`, `conta desconectada`, `erro operacional` e `sync pendente`, sempre com CTA principal contextual e um atalho complementar de triagem
+- `Dashboard` agora também destaca a `prioridade do momento`, escolhendo automaticamente entre `falhas da fila`, `contas críticas`, `cooldown`, `plataformas desconectadas` e `workspace estável`, com links diretos para `Admin`, `Accounts`, `Settings`, `Calendar` ou criação
+- o bloco secundário do `Dashboard` deixou de ser um conjunto de atalhos genéricos e passou a expor `playbooks do momento`, priorizando triagem de falhas, recuperação de contas, expansão de cobertura e análise conforme o estado real do workspace
+- os cards-resumo e blocos visuais do `Dashboard` também passaram a ser navegáveis: métricas abrem conteúdo, agenda ou analytics, enquanto os gráficos direcionam para `analytics` ou para contas filtradas por plataforma
+- `Calendar` agora segue a mesma linguagem operacional, promovendo como prioridade principal `falhas`, `cooldown`, `OAuth` ou `próxima janela saudável`, para que a agenda também sirva como superfície de triagem e não apenas de visualização
+- o `Calendar` também passou a exibir uma leitura operacional resumida da agenda e `playbooks da agenda`, com ações específicas para bloqueios terminais, cooldown, OAuth crítico e proteção da próxima janela
+- os resumos do `Calendar` agora também são clicáveis: cards do mês e por plataforma abrem os recortes certos, mini-métricas levam para falhas/cooldown/contas e os próximos agendamentos já abrem o item correspondente na fila operacional
+- `Analytics` também deixou de ser apenas leitura passiva: os cards principais agora abrem dashboard, criação, contas ou fila operacional conforme o indicador, o breakdown de origem leva para `Admin` ou `Settings`, e os insights viram atalhos para recuperação de contas, revisão de conectores ou acompanhamento da operação
+- a leitura por plataforma no `Analytics` agora permite abrir diretamente `Accounts` ou `Settings` por rede social, e os blocos de posts com performance passaram a apontar para a superfície mais coerente com a origem do snapshot (`Accounts`, `Settings` ou `Admin`)
+- os builders de deep link e regras reutilizadas para encaminhar o operador entre `Admin`, `Accounts` e `Settings` foram centralizados em `src/lib/ops-navigation.ts`, reduzindo duplicação e deixando os CTAs operacionais consistentes em todas as superfícies
+- esse mesmo módulo agora também concentra a avaliação operacional básica de plataforma, reaproveitando em `Settings` e `Accounts` sinais como `token expirado`, `sync pendente`, `missing env`, `seção recomendada` e `próxima ação`
+- a `prioridade do momento` global do `Admin` também passou a ser construída no mesmo módulo compartilhado, mantendo consistente o critério de escalonamento entre `DLQ`, `OAuth`, `conectores/sync`, `cooldown` e operação estável
+- os `playbooks` ricos do `Admin` também passaram a ser montados no mesmo módulo, centralizando helper textual, contadores em foco, severidade visual e CTAs de recuperação
+- a severidade/prescrição da `DLQ` também passou a ser calculada no mesmo módulo, reaproveitando a mesma convenção textual e visual para itens quarentenados, falhas críticas e casos de revisão manual
+- o mesmo módulo também passou a concentrar o estado prescritivo das contas críticas exibidas no `Admin`, reduzindo duplicação entre o diagnóstico completo e a fila de recuperação
+- os cards de `prioridade do momento` de `Settings` e `Accounts` também passaram a ser construídos no mesmo módulo, alinhando o critério prescritivo para `OAuth`, `conector`, `sync` e `conta desconectada`
+- `src/lib/ops-navigation.ts` também passou a concentrar heurísticas compartilhadas de `prioridade do momento` e `playbooks` para `Dashboard` e `Calendar`, preservando a UI atual enquanto centraliza a decisão operacional reutilizável
+- com isso, `Dashboard` e `Calendar` agora partem do mesmo núcleo para decidir se o gargalo principal está em `falhas`, `cooldown`, `OAuth`, `contas críticas`, `plataformas desconectadas` ou `agenda saudável`
+- o mesmo módulo também centraliza a classificação textual de falhas, a detecção de itens em `cooldown`, o critério de retry automático e o formatter de ETA reaproveitado por `Admin`, `Dashboard`, `Calendar` e feedbacks operacionais do workspace
 
 Endpoint novo:
 
