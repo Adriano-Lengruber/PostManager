@@ -1,0 +1,145 @@
+{
+  "logs": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "timestamp": "2026-04-17T20:58:14.545Z"
+    },
+    {
+      "type": "info",
+      "text": "%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold",
+      "timestamp": "2026-04-17T20:58:14.692Z"
+    },
+    {
+      "type": "warning",
+      "text": "[2026-04-17T20:58:14.810Z] [warn] No session found undefined",
+      "timestamp": "2026-04-17T20:58:14.810Z"
+    },
+    {
+      "type": "warning",
+      "text": "[2026-04-17T20:58:14.817Z] [warn] No session found undefined",
+      "timestamp": "2026-04-17T20:58:14.819Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:14.828Z] [info] 🔔 Auth state change {event: INITIAL_SESSION, hasSession: false}",
+      "timestamp": "2026-04-17T20:58:14.830Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:14.828Z] [info] 🚫 Nenhuma sessão ativa undefined",
+      "timestamp": "2026-04-17T20:58:14.830Z"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "timestamp": "2026-04-17T20:58:14.851Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:14.872Z] [info] 🔑 Iniciando login {email: playwright.1776459493823@autocreate.ai}",
+      "timestamp": "2026-04-17T20:58:14.872Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:15.146Z] [info] 🔔 Auth state change {event: SIGNED_IN, hasSession: true}",
+      "timestamp": "2026-04-17T20:58:15.147Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:15.147Z] [info] ✅ Usuário autenticado detectado {userId: 37418753-870c-4c6d-9c77-a870bc114b69}",
+      "timestamp": "2026-04-17T20:58:15.147Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:15.323Z] [info] ✅ Perfil resolvido no auth state change {id: 37418753-870c-4c6d-9c77-a870bc114b69, email: playwright.1776459493823@autocreate.ai, name: Playwright Test User, plan: free, posts_count: 0}",
+      "timestamp": "2026-04-17T20:58:15.324Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:15.325Z] [info] ✅ Autenticação bem-sucedida {userId: 37418753-870c-4c6d-9c77-a870bc114b69, email: playwright.1776459493823@autocreate.ai}",
+      "timestamp": "2026-04-17T20:58:15.326Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:15.416Z] [info] ✅ Perfil resolvido {id: 37418753-870c-4c6d-9c77-a870bc114b69, email: playwright.1776459493823@autocreate.ai, name: Playwright Test User, plan: free, posts_count: 0}",
+      "timestamp": "2026-04-17T20:58:15.417Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:15.417Z] [info] 🚀 Redirecionando para dashboard... undefined",
+      "timestamp": "2026-04-17T20:58:15.417Z"
+    },
+    {
+      "type": "warning",
+      "text": "The width(-1) and height(-1) of chart should be greater than 0,\n       please check the style of container, or the props width(100%) and height(100%),\n       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the\n       height and width.",
+      "timestamp": "2026-04-17T20:58:15.446Z"
+    },
+    {
+      "type": "warning",
+      "text": "The width(-1) and height(-1) of chart should be greater than 0,\n       please check the style of container, or the props width(100%) and height(100%),\n       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the\n       height and width.",
+      "timestamp": "2026-04-17T20:58:15.446Z"
+    },
+    {
+      "type": "warning",
+      "text": "The width(-1) and height(-1) of chart should be greater than 0,\n       please check the style of container, or the props width(100%) and height(100%),\n       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the\n       height and width.",
+      "timestamp": "2026-04-17T20:58:15.448Z"
+    },
+    {
+      "type": "warning",
+      "text": "The width(-1) and height(-1) of chart should be greater than 0,\n       please check the style of container, or the props width(100%) and height(100%),\n       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the\n       height and width.",
+      "timestamp": "2026-04-17T20:58:15.448Z"
+    },
+    {
+      "type": "log",
+      "text": "Logout: mousedown no botão",
+      "timestamp": "2026-04-17T20:58:19.721Z"
+    },
+    {
+      "type": "log",
+      "text": "Logout: click capture no botão",
+      "timestamp": "2026-04-17T20:58:19.722Z"
+    },
+    {
+      "type": "log",
+      "text": "Logout: clique detectado, iniciando handleLogout",
+      "timestamp": "2026-04-17T20:58:19.722Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:19.867Z] [info] 🔔 Auth state change {event: SIGNED_OUT, hasSession: false}",
+      "timestamp": "2026-04-17T20:58:19.868Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:19.868Z] [info] 🚫 Nenhuma sessão ativa undefined",
+      "timestamp": "2026-04-17T20:58:19.868Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:19.875Z] [info] Logout: signOut concluído com sucesso undefined",
+      "timestamp": "2026-04-17T20:58:19.877Z"
+    },
+    {
+      "type": "info",
+      "text": "[2026-04-17T20:58:19.876Z] [info] Logout: store após cleanup {isAuthenticated: false, hasUser: false}",
+      "timestamp": "2026-04-17T20:58:19.877Z"
+    },
+    {
+      "type": "warning",
+      "text": "[2026-04-17T20:58:19.876Z] [warn] Logout: tokens removidos do localStorage []",
+      "timestamp": "2026-04-17T20:58:19.877Z"
+    },
+    {
+      "type": "request_failed",
+      "url": "https://jbsiuhbchztpdsrdszxh.supabase.co/auth/v1/logout?scope=global",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      },
+      "timestamp": "2026-04-17T20:58:19.879Z"
+    }
+  ],
+  "errors": [
+    "PAGE ERROR: undefined"
+  ]
+}

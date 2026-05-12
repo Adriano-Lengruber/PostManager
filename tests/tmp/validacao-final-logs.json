@@ -1,0 +1,15 @@
+{
+  "logs": [
+    "[vite] connecting...",
+    "%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold",
+    "[vite] connected.",
+    "[2026-04-17T20:58:08.652Z] [warn] No session found undefined",
+    "[2026-04-17T20:58:08.662Z] [warn] No session found undefined",
+    "[2026-04-17T20:58:08.665Z] [info] 🔔 Auth state change {event: INITIAL_SESSION, hasSession: false}",
+    "[2026-04-17T20:58:08.665Z] [info] 🚫 Nenhuma sessão ativa undefined",
+    "[2026-04-17T20:58:08.741Z] [info] 🔑 Iniciando login {email: teste@verificacao.com}",
+    "Failed to load resource: the server responded with a status of 400 ()",
+    "[2026-04-17T20:58:08.970Z] [error] ❌ Falha na autenticação AuthApiError: Invalid login credentials\n    at handleError2 (http://localhost:5173/node_modules/.vite/deps/@supabase_supabase-js.js?v=e2d949e2:12747:9)\n    at async _handleRequest2 (http://localhost:5173/node_modules/.vite/deps/@supabase_supabase-js.js?v=e2d949e2:12788:5)\n    at async _request (http://localhost:5173/node_modules/.vite/deps/@supabase_supabase-js.js?v=e2d949e2:12772:16)\n    at async SupabaseAuthClient.signInWithPassword (http://localhost:5173/node_modules/.vite/deps/@supabase_supabase-js.js?v=e2d949e2:15560:15)\n    at async handleLogin (http://localhost:5173/src/pages/auth/LoginPage.tsx:47:52)"
+  ],
+  "temLogsNovos": true
+}

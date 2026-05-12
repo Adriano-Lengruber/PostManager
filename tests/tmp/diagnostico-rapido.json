@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-04-17T20:58:22.042Z",
+  "tests": "Diagnóstico rápido concluído",
+  "recommendation": "Execute os testes completos para mais detalhes",
+  "nextSteps": [
+    "Verifique as credenciais no arquivo .env",
+    "Confirme se Supabase está configurado",
+    "Teste manualmente no navegador",
+    "Execute testes completos se necessário"
+  ]
+}

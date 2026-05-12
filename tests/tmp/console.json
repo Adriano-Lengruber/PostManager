@@ -1,0 +1,30 @@
+[
+  {
+    "type": "debug",
+    "text": "[vite] connecting..."
+  },
+  {
+    "type": "info",
+    "text": "%cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold"
+  },
+  {
+    "type": "debug",
+    "text": "[vite] connected."
+  },
+  {
+    "type": "warning",
+    "text": "[2026-04-17T20:58:08.641Z] [warn] No session found undefined"
+  },
+  {
+    "type": "warning",
+    "text": "[2026-04-17T20:58:08.648Z] [warn] No session found undefined"
+  },
+  {
+    "type": "info",
+    "text": "[2026-04-17T20:58:08.651Z] [info] 🔔 Auth state change {event: INITIAL_SESSION, hasSession: false}"
+  },
+  {
+    "type": "info",
+    "text": "[2026-04-17T20:58:08.651Z] [info] 🚫 Nenhuma sessão ativa undefined"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "redirected": false,
+  "finalUrl": "http://localhost:5173/auth/login",
+  "elapsedMs": 855,
+  "usersRequests": 0,
+  "consoleErrorCount": 0,
+  "consoleWarnCount": 2,
+  "failReason": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('button:has-text(\"Entrar\")')\nExpected: visible\nError: strict mode violation: locator('button:has-text(\"Entrar\")') resolved to 2 elements:\n    1) <button type=\"submit\" trae-inspector-end-line=\"60\" trae-inspector-start-line=\"14\" trae-inspector-end-column=\"15\" trae-inspector-start-column=\"6\" trae-inspector-file-path=\"src\\\\components\\\\ui\\\\button.tsx\" trae-inspector-static-props=\"%7B%22cwd%22%3A%22F%3A%5C%5CDEV%5C%5CSuperTech_AE%5C%5CSaaS%5C%5CAutoCreateAI%22%7D\" class=\"inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ri…>Entrar</button> aka getByRole('button', { name: 'Entrar', exact: true })\n    2) <button type=\"button\" trae-inspector-end-line=\"60\" trae-inspector-start-line=\"14\" trae-inspector-end-column=\"15\" trae-inspector-start-column=\"6\" trae-inspector-file-path=\"src\\\\components\\\\ui\\\\button.tsx\" trae-inspector-static-props=\"%7B%22cwd%22%3A%22F%3A%5C%5CDEV%5C%5CSuperTech_AE%5C%5CSaaS%5C%5CAutoCreateAI%22%7D\" class=\"inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ri…>Entrar com link mágico (email)</button> aka getByRole('button', { name: 'Entrar com link mágico (email)' })\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('button:has-text(\"Entrar\")')\u001b[22m\n"
+}
